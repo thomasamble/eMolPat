@@ -1,0 +1,76 @@
+name: Build eMolPat test candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/molstat-integration]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+    env:
+      RELEASE_VERSION: '1.4.5'
+      QT_QPA_PLATFORM: offscreen
+      # Keep the first component failure visible even if a later Qt teardown aborts.
+      PYTEST_ADDOPTS: "-x -vv"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Isolate release build dependencies from runner tools
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP/emolpat-release"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "$env:RUNNER_TEMP/emolpat-release/Scripts" | Add-Content -LiteralPath $env:GITHUB_PATH
+      - name: Install development dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Static checks
+        run: python -m ruff check .
+      - name: Tests
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM="offscreen"
+          python -m pytest -q
+      - name: Checkout pinned applications
+        run: python scripts/checkout_components.py --output components
+      - name: Test pinned applications
+        run: python scripts/test_components.py --component-root components
+      - name: Build verified offline directory
+        run: python scripts/build_suite.py --version $env:RELEASE_VERSION --output dist --component-root components
+      - name: Verify assembled release
+        run: python scripts/verify_suite.py "dist/eMolPat-$env:RELEASE_VERSION"
+      - name: Install and smoke-test assembled wheels
+        shell: pwsh
+        run: |
+          $release = (Resolve-Path "dist/eMolPat-$env:RELEASE_VERSION").Path
+          python -m venv .release-smoke
+          $smokePython = (Resolve-Path ".release-smoke/Scripts/python.exe").Path
+          & $smokePython -m pip install `
+            --no-index `
+            --find-links "$release/wheelhouse" `
+            --require-hashes `
+            -r "$release/requirements.lock"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $packages = Get-ChildItem -LiteralPath "$release/packages" -Filter "*.whl"
+          & $smokePython -m pip install --no-index --no-deps @($packages.FullName)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $smokePython scripts/smoke_installed_suite.py "$release/manifest.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Create deterministic release assets
+        run: python scripts/archive_release.py "dist/eMolPat-$env:RELEASE_VERSION" --output dist
+      - name: Upload test candidate only
+        uses: actions/upload-artifact@v4
+        with:
+          name: eMolPat-1.4.5-test-${{ github.sha }}
+          path: |
+            dist/eMolPat-1.4.5-windows.zip
+            dist/eMolPat-1.4.5-windows.zip.sha256
+          if-no-files-found: error
