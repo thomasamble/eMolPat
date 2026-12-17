@@ -49,9 +49,12 @@ def test_checkout_uses_exact_pinned_commits_without_a_shell(tmp_path: Path) -> N
     assert all(command[0] == "git" for command in clone_commands)
     assert all("--no-checkout" in command for command in clone_commands)
     assert all(
-        command[-2].startswith("https://github.com/Christian-Bjornstad/")
+        (command[-2].startswith("https://github.com/Christian-Bjornstad/")
+         or command[-2] == "https://github.com/thomasamble/MolStat.git")
         for command in clone_commands
     )
+    assert sum(command[-2] == "https://github.com/thomasamble/MolStat.git"
+               for command in clone_commands) == 1
     fetch_commands = [command for command, _kwargs in commands if "fetch" in command]
     assert all(len(command[-1]) == 40 for command in fetch_commands)
     assert all(kwargs.get("shell") is not True for _command, kwargs in commands)
