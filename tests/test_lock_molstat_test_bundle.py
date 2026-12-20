@@ -6,7 +6,6 @@ import pytest
 
 from scripts.lock_molstat_test_bundle import lock_bundle
 
-
 WHEELS = (
     "molstat-0.1.1-py3-none-any.whl",
     "PyQt6-6.11.0-cp310-abi3-win_amd64.whl",
