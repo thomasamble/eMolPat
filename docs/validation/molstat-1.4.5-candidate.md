@@ -9,6 +9,9 @@ produksjonstag eller publiser GitHub Release fra testgrenen.
 - Følg **Build eMolPat test candidate** på `feature/molstat-integration`.
 - Kandidaten må passere Ruff, portaltestene, alle ni komponenttestsett,
   verifisering av pakken og installasjon/røyktest fra wheelhouse i en ny venv.
+  Den utpakkede ZIP-ens ordinære Python-installatør kjøres også på Windows-runner
+  med isolert PYTHONUSERBASE og LOCALAPPDATA før opplasting. Dette erstatter
+  ikke en test gjennom Ivanti/Python FELLES.
 - Testene bruker versjonsbegrensningene i `release/requirements-py314.in`,
   inklusive Qt-versjonene som faktisk skal leveres. Kun pip, setuptools og
   wheel er unntatt i kildekodetestmiljøet for kompatibilitet med utviklingsverktøy.
@@ -102,3 +105,13 @@ MolStat før oppdatering. Først etter eksplisitt godkjenning merges
 releasegrunnlaget, det tas ny releasebeslutning og installasjon utføres.
 Se også MolStats `docs/FLOW-PROVEANTALL.md` og den ordinære
 `docs/validation/release-checklist.md`.
+
+## Separat MolStat-testartefakt
+
+Jobben `molstat-only` tester nøyaktig samme MolStat-commit uavhengig av
+andre apper. Den publiserer bare et tydelig merket **TEST-ONLY**-artefakt
+med MolStat-hjulet, fem avhengighetshjul, hash-låsefil og kildeidentitet.
+Den er ikke en eMolPat-release, og endrer ikke releaseporten for hele suiten.
+Bruk et nytt Python 3.14-testmiljø og installer fra `wheelhouse` med
+`--no-index --require-hashes -r requirements.lock`. Følg isoleringen og
+oppstartskontrollen i punkt 2. Ikke bruk den i ordinær produksjonsdrift.
