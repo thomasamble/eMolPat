@@ -12,10 +12,8 @@ produksjonstag eller publiser GitHub Release fra testgrenen.
   Den utpakkede ZIP-ens ordinære Python-installatør kjøres også på Windows-runner
   med isolert PYTHONUSERBASE og LOCALAPPDATA før opplasting. Dette erstatter
   ikke en test gjennom Ivanti/Python FELLES.
-- Testene bruker versjonsbegrensningene i `release/requirements-py314.in`,
-  inklusive Qt-versjonene som faktisk skal leveres. Kun pip, setuptools og
-  wheel er unntatt i kildekodetestmiljøet for kompatibilitet med utviklingsverktøy.
-  Den ferdige pakken installeres og kontrolleres fremdeles med hele låsefilen.
+- Den ferdige eMolPat-pakken installeres og kontrolleres med hele låsefilen.
+  Den separate MolStat-jobben har egne versjonsbegrensninger for kildekodetesten.
 - Last ned ZIP og SHA256 fra artefakten for akkurat den godkjente commit-en.
   Sammenlign `Get-FileHash -Algorithm SHA256 <zip>` med sidecar-filen før
   utpakking. Noter commit og hash i release-sjekklisten.

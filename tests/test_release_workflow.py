@@ -34,20 +34,6 @@ def test_release_workflow_is_tag_scoped_and_publishes_only_verified_assets() -> 
     assert "dist/*.whl" not in text
 
 
-def test_release_workflows_use_packaged_runtime_versions_for_tests() -> None:
-    for filename in ("release.yml", "test-release.yml"):
-        text = (Path(".github/workflows") / filename).read_text(encoding="utf-8")
-        assert "scripts/write_test_constraints.py --output" in text
-        for step in ("Install development dependencies", "Test pinned applications"):
-            section = text.split(f"      - name: {step}\n", 1)[1].split(
-                "\n      - ", 1
-            )[0]
-            assert (
-                "PIP_CONSTRAINT: ${{ runner.temp }}/emolpat-test-constraints.txt"
-                in section
-            )
-
-
 def test_test_candidate_workflow_never_publishes_a_release() -> None:
     text = Path(".github/workflows/test-release.yml").read_text(encoding="utf-8")
     assert "branches: [feature/molstat-integration]" in text
@@ -91,6 +77,7 @@ def test_molstat_only_artifact_has_its_own_test_and_offline_install_gate() -> No
     assert "release/components.json" in job
     assert "git -C molstat-source checkout --detach" in job
     assert "python -m pytest -q" in job
+    assert "PIP_CONSTRAINT: ${{ runner.temp }}/molstat-test-constraints.txt" in job
     assert "python -m pip wheel --no-deps" in job
     assert "--require-hashes" in job
     assert '-m molstat --help' in job
