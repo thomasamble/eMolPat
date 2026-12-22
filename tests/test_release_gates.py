@@ -57,8 +57,8 @@ def test_component_gate_runs_declared_commands_with_active_python(tmp_path: Path
         expected = ("C:/Python314/python.exe", "-m", "pytest", "-q")
         if test_options["cwd"] == tmp_path / COMPONENT_DIRECTORIES["vpm-tolkning"]:
             expected += (
-                "--deselect=tests/test_compact_workboard.py::"
-                "test_compact_controls_and_table_fit_short_workstation[size0]",
+                ("--deselect=tests/test_compact_workboard.py::"
+                 "test_compact_controls_and_table_fit_short_workstation[size0]"),
             )
         assert command == expected
         assert test_options["check"] is True
