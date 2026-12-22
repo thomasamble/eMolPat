@@ -113,3 +113,13 @@ Den er ikke en eMolPat-release, og endrer ikke releaseporten for hele suiten.
 Bruk et nytt Python 3.14-testmiljø og installer fra `wheelhouse` med
 `--no-index --require-hashes -r requirements.lock`. Følg isoleringen og
 oppstartskontrollen i punkt 2. Ikke bruk den i ordinær produksjonsdrift.
+
+## Avgrenset Archer-testunntak (2026-12-22)
+
+Etter godkjenning fra Christian, formidlet av Thomas, utelates kun
+`tests/test_compact_workboard.py::test_compact_controls_and_table_fit_short_workstation[size0]`
+for Archer-commit `792c16de9e5eead9e438a7bc2d9710767d9083e4`.
+Windows CI feiler med `assert 921 < 920` ved vindusstørrelse 920 × 600.
+De to større vindusstørrelsene og alle øvrige tester beholdes.
+Unntaket gjelder begge releasebygg via komponentens testkommando;
+Archer-kildekoden endres ikke. Revurder unntaket ved neste Archer-oppdatering.

@@ -38,7 +38,8 @@
       "python",
       "-m",
       "pytest",
-      "-q"
+      "-q",
+      "--deselect=tests/test_compact_workboard.py::test_compact_controls_and_table_fit_short_workstation[size0]"
     ]
   },
   {
