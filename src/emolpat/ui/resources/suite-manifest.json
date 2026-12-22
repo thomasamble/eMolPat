@@ -31,7 +31,7 @@
       "id": "vpm-tolkning",
       "name": "VPM / HTS Tolkning",
       "distribution": "archer-prosess",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "import_name": "archer_processor",
       "entry_point": "archer_processor.__main__:main",
       "icon": "icons/vpm-tolkning.png",
