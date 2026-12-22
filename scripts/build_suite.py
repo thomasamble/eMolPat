@@ -234,8 +234,8 @@ def _prepare_hemafrag_source(source: Path, staging: Path) -> Path:
         tree.extractall(destination, filter="data")
     # Git archives contain repository bytes, while Windows checkout may convert the patch to CRLF.
     patch_bytes = patch.read_bytes().replace(b"\r\n", b"\n")
-    subprocess.run(("git", "apply", "--check", "-"), cwd=destination, input=patch_bytes, check=True)
-    subprocess.run(("git", "apply", "-"), cwd=destination, input=patch_bytes, check=True)
+    subprocess.run(("git", "-c", "core.autocrlf=false", "apply", "--check", "-"), cwd=destination, input=patch_bytes, check=True)
+    subprocess.run(("git", "-c", "core.autocrlf=false", "apply", "-"), cwd=destination, input=patch_bytes, check=True)
     return destination
 
 
