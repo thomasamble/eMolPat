@@ -232,7 +232,10 @@ def _prepare_hemafrag_source(source: Path, staging: Path) -> Path:
     subprocess.run(("git", "archive", "--output", str(archive), "HEAD"), cwd=source, check=True)
     with tarfile.open(archive) as tree:
         tree.extractall(destination, filter="data")
-    subprocess.run(("git", "apply", str(patch)), cwd=destination, check=True)
+    # Git archives contain repository bytes, while Windows checkout may convert the patch to CRLF.
+    patch_bytes = patch.read_bytes().replace(b"\r\n", b"\n")
+    subprocess.run(("git", "apply", "--check", "-"), cwd=destination, input=patch_bytes, check=True)
+    subprocess.run(("git", "apply", "-"), cwd=destination, input=patch_bytes, check=True)
     return destination
 
 

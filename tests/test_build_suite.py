@@ -313,3 +313,37 @@ def test_build_suite_rejects_version_before_building_components(
             tmp_path / "dist",
             tmp_path / "components",
         )
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_prepare_hemafrag_applies_patch_with_checkout_line_endings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, newline: bytes,
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "example.txt").write_bytes(b"old\n")
+    for arguments in (
+        ("init",),
+        ("-c", "core.autocrlf=false", "add", "example.txt"),
+        ("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "Base"),
+    ):
+        subprocess.run(("git", *arguments), cwd=source, check=True, capture_output=True)
+    patch = tmp_path / "release" / "patches" / "hemafrag-flt3-excel.patch"
+    patch.parent.mkdir(parents=True)
+    patch.write_bytes(newline.join((
+        b"diff --git a/example.txt b/example.txt",
+        b"--- a/example.txt",
+        b"+++ b/example.txt",
+        b"@@ -1 +1 @@",
+        b"-old",
+        b"+new",
+        b"",
+    )))
+    monkeypatch.setattr(builder, "PROJECT_ROOT", tmp_path)
+    staging = tmp_path / "staging"
+    staging.mkdir()
+
+    prepared = builder._prepare_hemafrag_source(source, staging)
+
+    assert (prepared / "example.txt").read_bytes() == b"new\n"
+    assert (source / "example.txt").read_bytes() == b"old\n"
