@@ -71,7 +71,7 @@ def test_installed_suite_gate_resolves_all_zero_argument_entry_points(
         "emolpat": "0.4.5",
         "hemafrag-diagnostics": "1.2.1",
         "igh-merge": "0.2.0",
-        "archer-prosess": "0.2.0",
+        "archer-prosess": "0.2.2",
         "mpn-tolkning": "0.1.0",
         "molstat": "0.1.1",
         "molkey": "0.2.0",
