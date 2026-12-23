@@ -326,6 +326,7 @@ def test_prepare_hemafrag_applies_patch_with_checkout_line_endings(
         ("init",),
         ("-c", "core.autocrlf=false", "add", "example.txt"),
         ("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "Base"),
+        ("config", "core.autocrlf", "true"),
     ):
         subprocess.run(("git", *arguments), cwd=source, check=True, capture_output=True)
     patch = tmp_path / "release" / "patches" / "hemafrag-flt3-excel.patch"

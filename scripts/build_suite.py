@@ -229,7 +229,11 @@ def _prepare_hemafrag_source(source: Path, staging: Path) -> Path:
     patch = PROJECT_ROOT / "release" / "patches" / "hemafrag-flt3-excel.patch"
     archive = staging / "hemafrag.tar"
     destination = staging / "hemafrag-source"
-    subprocess.run(("git", "archive", "--output", str(archive), "HEAD"), cwd=source, check=True)
+    subprocess.run(
+        ("git", "-c", "core.autocrlf=false", "archive", "--output", str(archive), "HEAD"),
+        cwd=source,
+        check=True,
+    )
     with tarfile.open(archive) as tree:
         tree.extractall(destination, filter="data")
     # Git archives contain repository bytes, while Windows checkout may convert the patch to CRLF.
